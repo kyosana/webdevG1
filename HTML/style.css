@@ -1,9 +1,179 @@
+:root {
+  --bg-paper: #e3d5be;
+  --paper-texture: #d5c3a5;
+  --espresso: #482e1d;
+  --espresso-light: #6b4c35;
+  --accent-yellow: #f4d03f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
-    background-color: #e6bcb4;
+  background-color: #2b1d14;
+  font-family: 'Montserrat', sans-serif;
+  color: var(--espresso);
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
 }
 
-h1{
-    color: black;
-    text-align: center;
-
+/* Poster Container */
+.menu-board {
+  background: radial-gradient(circle at top left, var(--bg-paper), var(--paper-texture));
+  width: 100%;
+  max-width: 780px;
+  padding: 2.5rem 2.75rem;
+  border-radius: 6px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
 }
+
+/* Header */
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.25rem;
+  letter-spacing: 0.08em;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.brand-name {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+/* Two-Column Poster Layout */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.menu-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.right-col {
+  margin-top: auto;
+}
+
+/* Category Headings & Prices */
+.menu-category {
+  position: relative;
+}
+
+.category-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.category-header h2 {
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  border-left: 2.5px solid var(--espresso);
+  padding-left: 0.65rem;
+}
+
+/* Drink Lists */
+.item-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.item-list.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 1.25rem;
+}
+
+.item-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Bestseller Star Badge */
+.bestseller::after {
+  content: "★";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  width: 15px;
+  height: 15px;
+  background-color: var(--accent-yellow);
+  color: var(--espresso);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* "NEW" Pill Badge */
+.has-badge {
+  padding-top: 0.75rem;
+}
+
+.badge-new {
+  position: absolute;
+  top: -0.35rem;
+  left: -0.75rem;
+  background-color: var(--accent-yellow);
+  color: var(--espresso);
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  transform: rotate(-16deg);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+/* Add-ons Sub-note */
+.addons li {
+  display: block;
+}
+
+.sub-note {
+  font-size: 0.7rem;
+  color: var(--espresso-light);
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .menu-board {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .item-list.two-col {
+    grid-template-columns: 1fr;
+  }
+}
+a
