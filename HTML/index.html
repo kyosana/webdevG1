@@ -3,128 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Isla Del Cafe — Menu</title>
+  <title>Isla Del Cafe — Order Menu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #23170f;
+      --paper: #e6d7bf;
+      --paper-card: #efe4d2;
+      --espresso: #482e1d;
+      --espresso-soft: #6f4e37;
+      --accent: #f4c430;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--espresso);
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .app-layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .menu-board {
+      background: var(--paper);
+      padding: 2.25rem;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px dashed rgba(72, 46, 29, 0.25);
+      padding-bottom: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--espresso-soft);
+    }
+
+    .brand-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.85rem;
+    }
+
+    .legend {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .star-dot {
+      background: var(--accent);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .menu-grid { display: flex; flex-direction: column; gap: 1.75rem; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .category-header h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.65rem;
+      text-transform: lowercase;
+    }
+
+    .price-pill {
+      background: var(--espresso);
+      color: var(--paper);
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .badge-new {
+      background: var(--accent);
+      color: var(--espresso);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .drink-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .drink-grid.single-col { grid-template-columns: 1fr; }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .drink-btn {
+      background: var(--paper-card);
+      border: 1.5px solid rgba(72, 46, 29, 0.15);
+      color: var(--espresso);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drink-btn:hover {
+      background: #fff9ef;
+      border-color: var(--espresso);
+      transform: translateY(-2px);
+    }
+
+    .drink-btn::after { content: "+"; font-size: 1.1rem; font-weight: 800; opacity: 0.45; }
+
+    .drink-btn.bestseller::before {
+      content: "★";
+      background: var(--accent);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      margin-right: 0.45rem;
+    }
+
+    .order-tray {
+      background: #fffaf2;
+      padding: 1.75rem;
+      border-radius: 16px;
+      position: sticky;
+      top: 1.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .order-tray h2 { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; }
+    .tray-hint { font-size: 0.8rem; color: var(--espresso-soft); margin-bottom: 1.25rem; }
+
+    .cart-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 360px;
+      overflow-y: auto;
+      border-top: 1.5px dashed rgba(72, 46, 29, 0.2);
+      border-bottom: 1.5px dashed rgba(72, 46, 29, 0.2);
+      padding: 1rem 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .empty-msg { font-size: 0.85rem; color: var(--espresso-soft); text-align: center; padding: 1.5rem 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; font-size: 0.88rem; }
+    .cart-item-title { font-weight: 800; }
+    .cart-item-addons { font-size: 0.75rem; color: var(--espresso-soft); }
+    .remove-item { background: none; border: none; color: #b83a2d; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+
+    /* Order Placed Receipt */
+    .order-receipt {
+      background: #eef7f0;
+      border: 1.5px solid rgba(46, 111, 64, 0.35);
+      color: #1f4d2b;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+    }
+
+    .order-receipt.hidden { display: none; }
+
+    .receipt-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .receipt-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .receipt-total {
+      font-weight: 800;
+      border-top: 1px dashed rgba(31, 77, 43, 0.3);
+      padding-top: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem; }
+
+    .checkout-btn, .confirm-btn {
+      width: 100%;
+      background: var(--espresso);
+      color: #fff;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .checkout-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .clear-btn { width: 100%; background: transparent; border: none; color: var(--espresso-soft); font-size: 0.8rem; font-weight: 700; margin-top: 0.6rem; cursor: pointer; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 7, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-card {
+      background: #fffaf2;
+      width: 100%;
+      max-width: 420px;
+      padding: 1.75rem;
+      border-radius: 16px;
+    }
+
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .modal-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--espresso-soft); }
+    .modal-top h3 { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; }
+    .close-btn { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--espresso); }
+
+    .addon-heading { font-size: 0.85rem; font-weight: 800; margin-bottom: 0.6rem; }
+    .addon-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .addon-options label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--paper-card);
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+    }
+
+    .qty-row { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 1.25rem; }
+    .qty-controls { display: flex; align-items: center; gap: 0.85rem; }
+    .qty-controls button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--espresso); background: transparent; font-weight: 800; cursor: pointer; }
+
+    @media (max-width: 820px) {
+      .app-layout, .drink-grid, .split-row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <main class="menu-board">
-    <header class="menu-header">
-      <span class="subtitle">OUR MENU</span>
-      <h1 class="brand-name">ISLA DEL CAFE</h1>
-    </header>
+  <div class="app-layout">
+    <main class="menu-board">
+      <header class="menu-header">
+        <div>
+          <span class="subtitle">TAP ANY DRINK TO ORDER</span>
+          <h1 class="brand-name">ISLA DEL CAFE</h1>
+        </div>
+        <span class="legend"><span class="star-dot">★</span> Bestseller</span>
+      </header>
 
-    <div class="menu-grid">
-      <!-- Left Column -->
-      <div class="menu-column">
-        <!-- Espresso Based -->
+      <div class="menu-grid">
         <section class="menu-category">
           <div class="category-header">
-            <h2>espresso<br />based</h2>
-            <span class="price">P49</span>
+            <h2>espresso based</h2>
+            <span class="price-pill">₱49</span>
           </div>
-          <ul class="item-list two-col">
-            <li>Cafe Latte</li>
-            <li>White Mocha</li>
-            <li>Vanilla Latte</li>
-            <li class="bestseller">Spanish Latte</li>
-            <li class="bestseller">Java Chips</li>
-            <li>Americano</li>
-            <li>Caramel Latte</li>
-            <li>Einspanner Latte</li>
-          </ul>
+          <div class="drink-grid">
+            <button type="button" class="drink-btn" data-name="Cafe Latte" data-price="49">Cafe Latte</button>
+            <button type="button" class="drink-btn" data-name="White Mocha" data-price="49">White Mocha</button>
+            <button type="button" class="drink-btn" data-name="Vanilla Latte" data-price="49">Vanilla Latte</button>
+            <button type="button" class="drink-btn bestseller" data-name="Spanish Latte" data-price="49">Spanish Latte</button>
+            <button type="button" class="drink-btn bestseller" data-name="Java Chips" data-price="49">Java Chips</button>
+            <button type="button" class="drink-btn" data-name="Americano" data-price="49">Americano</button>
+            <button type="button" class="drink-btn" data-name="Caramel Latte" data-price="49">Caramel Latte</button>
+            <button type="button" class="drink-btn" data-name="Einspanner Latte" data-price="49">Einspanner Latte</button>
+          </div>
         </section>
 
-        <!-- Matcha Series -->
         <section class="menu-category">
           <div class="category-header">
-            <h2>matcha<br />series</h2>
-            <span class="price">P49</span>
+            <h2>matcha series</h2>
+            <span class="price-pill">₱49</span>
           </div>
-          <ul class="item-list">
-            <li class="bestseller">Merry Matcha</li>
-            <li>Strawberry Matcha</li>
-            <li>Matcha Latte</li>
-            <li>Matcha Espresso</li>
-          </ul>
+          <div class="drink-grid">
+            <button type="button" class="drink-btn bestseller" data-name="Merry Matcha" data-price="49">Merry Matcha</button>
+            <button type="button" class="drink-btn" data-name="Strawberry Matcha" data-price="49">Strawberry Matcha</button>
+            <button type="button" class="drink-btn" data-name="Matcha Latte" data-price="49">Matcha Latte</button>
+            <button type="button" class="drink-btn" data-name="Matcha Espresso" data-price="49">Matcha Espresso</button>
+          </div>
         </section>
 
-        <!-- Milk Based -->
         <section class="menu-category">
           <div class="category-header">
-            <h2>milk<br />based</h2>
-            <span class="price">P49</span>
+            <h2>milk based</h2>
+            <span class="price-pill">₱49</span>
           </div>
-          <ul class="item-list">
-            <li class="bestseller">Ube Taro</li>
-            <li>Dark Cocoa</li>
-            <li>Cocoa Berry</li>
-            <li class="bestseller">Strawberry</li>
-          </ul>
+          <div class="drink-grid">
+            <button type="button" class="drink-btn bestseller" data-name="Ube Taro" data-price="49">Ube Taro</button>
+            <button type="button" class="drink-btn" data-name="Dark Cocoa" data-price="49">Dark Cocoa</button>
+            <button type="button" class="drink-btn" data-name="Cocoa Berry" data-price="49">Cocoa Berry</button>
+            <button type="button" class="drink-btn bestseller" data-name="Strawberry" data-price="49">Strawberry</button>
+          </div>
         </section>
 
-        <!-- Blended Series -->
-        <section class="menu-category has-badge">
-          <span class="badge-new">NEW</span>
+        <section class="menu-category">
           <div class="category-header">
-            <h2>blended<br />series</h2>
-            <span class="price">P60</span>
+            <h2>blended series <span class="badge-new">NEW</span></h2>
+            <span class="price-pill">₱60</span>
           </div>
-          <ul class="item-list">
-            <li>Dark Cocoa</li>
-            <li>Java Chips</li>
-          </ul>
+          <div class="drink-grid">
+            <button type="button" class="drink-btn" data-name="Blended Dark Cocoa" data-price="60">Dark Cocoa</button>
+            <button type="button" class="drink-btn" data-name="Blended Java Chips" data-price="60">Java Chips</button>
+          </div>
         </section>
+
+        <div class="split-row">
+          <section class="menu-category">
+            <div class="category-header">
+              <h2>hot</h2>
+              <span class="price-pill">₱39</span>
+            </div>
+            <div class="drink-grid single-col">
+              <button type="button" class="drink-btn" data-name="Hot Creamy Cocoa" data-price="39">Creamy Cocoa</button>
+              <button type="button" class="drink-btn" data-name="Hot Cappuccino" data-price="39">Cappuccino</button>
+            </div>
+          </section>
+
+          <section class="menu-category">
+            <div class="category-header">
+              <h2>juice</h2>
+              <span class="price-pill">₱39</span>
+            </div>
+            <div class="drink-grid single-col">
+              <button type="button" class="drink-btn bestseller" data-name="Purple Lemonade" data-price="39">Purple Lemonade</button>
+              <button type="button" class="drink-btn" data-name="Pink Lychee" data-price="39">Pink Lychee</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <aside class="order-tray">
+      <h2>Your Order</h2>
+      <p class="tray-hint">Click any drink on the menu to customize add-ons.</p>
+
+      <ul id="cart-items" class="cart-list">
+        <li class="empty-msg">No drinks added yet.</li>
+      </ul>
+
+      <div id="order-receipt" class="order-receipt hidden" aria-live="polite"></div>
+
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>Total</span>
+          <span id="cart-total">₱0</span>
+        </div>
+        <button type="button" id="checkout-btn" class="checkout-btn" disabled>Place Order</button>
+        <button type="button" id="clear-btn" class="clear-btn">Clear Tray</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="addon-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <span class="modal-tag">CUSTOMIZE DRINK</span>
+          <h3 id="modal-drink-name">Spanish Latte</h3>
+        </div>
+        <button type="button" id="close-modal" class="close-btn">&times;</button>
       </div>
 
-      <!-- Right Column -->
-      <div class="menu-column right-col">
-        <!-- Hot -->
-        <section class="menu-category">
-          <div class="category-header">
-            <h2>hot</h2>
-            <span class="price">P39</span>
-          </div>
-          <ul class="item-list">
-            <li>Creamy Cocoa</li>
-            <li>Cappuccino</li>
-          </ul>
-        </section>
-
-        <!-- Juice -->
-        <section class="menu-category">
-          <div class="category-header">
-            <h2>juice</h2>
-            <span class="price">P39</span>
-          </div>
-          <ul class="item-list">
-            <li class="bestseller">Purple Lemonade</li>
-            <li>Pink Lychee</li>
-          </ul>
-        </section>
-
-        <!-- Add-ons -->
-        <section class="menu-category">
-          <div class="category-header">
-            <h2>add-ons</h2>
-            <span class="price">P11</span>
-          </div>
-          <ul class="item-list addons">
-            <li>Coffee Jelly</li>
-            <li>Espresso Shot</li>
-            <li>
-              Syrup
-              <span class="sub-note">(vanilla, hazelnut, white choco, caramel)</span>
-            </li>
-            <li>Strawberry Jam</li>
-            <li>Cream Cloud</li>
-            <li>Condensed Milk</li>
-          </ul>
-        </section>
+      <p class="addon-heading">Add-ons (+₱11 each)</p>
+      <div class="addon-options" id="addon-options">
+        <label><input type="checkbox" value="Coffee Jelly" /> Coffee Jelly</label>
+        <label><input type="checkbox" value="Espresso Shot" /> Espresso Shot</label>
+        <label><input type="checkbox" value="Vanilla Syrup" /> Vanilla Syrup</label>
+        <label><input type="checkbox" value="Hazelnut Syrup" /> Hazelnut Syrup</label>
+        <label><input type="checkbox" value="White Choco Syrup" /> White Choco Syrup</label>
+        <label><input type="checkbox" value="Caramel Syrup" /> Caramel Syrup</label>
+        <label><input type="checkbox" value="Strawberry Jam" /> Strawberry Jam</label>
+        <label><input type="checkbox" value="Cream Cloud" /> Cream Cloud</label>
+        <label><input type="checkbox" value="Condensed Milk" /> Condensed Milk</label>
       </div>
+
+      <div class="qty-row">
+        <span>Quantity</span>
+        <div class="qty-controls">
+          <button type="button" id="qty-minus">-</button>
+          <span id="modal-qty">1</span>
+          <button type="button" id="qty-plus">+</button>
+        </div>
+      </div>
+
+      <button type="button" id="confirm-add-btn" class="confirm-btn">Add to Order — ₱49</button>
     </div>
-  </main>
+  </div>
+
+  <script>
+    const ADDON_PRICE = 11;
+    let cart = [];
+    let currentDrink = { name: "", basePrice: 0, qty: 1 };
+
+    const modal = document.getElementById("addon-modal");
+    const modalDrinkName = document.getElementById("modal-drink-name");
+    const modalQty = document.getElementById("modal-qty");
+    const confirmAddBtn = document.getElementById("confirm-add-btn");
+    const addonCheckboxes = document.querySelectorAll("#addon-options input[type='checkbox']");
+    const cartItemsList = document.getElementById("cart-items");
+    const cartTotalEl = document.getElementById("cart-total");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const orderReceipt = document.getElementById("order-receipt");
+
+    document.querySelectorAll(".drink-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentDrink = {
+          name: btn.dataset.name,
+          basePrice: Number(btn.dataset.price),
+          qty: 1,
+        };
+        modalDrinkName.textContent = currentDrink.name;
+        modalQty.textContent = "1";
+        addonCheckboxes.forEach((cb) => (cb.checked = false));
+        updateModalTotal();
+        modal.classList.remove("hidden");
+      });
+    });
+
+    function getSelectedAddons() {
+      return Array.from(addonCheckboxes).filter((cb) => cb.checked).map((cb) => cb.value);
+    }
+
+    function updateModalTotal() {
+      const addonsCount = getSelectedAddons().length;
+      const total = (currentDrink.basePrice + addonsCount * ADDON_PRICE) * currentDrink.qty;
+      confirmAddBtn.textContent = `Add to Order — ₱${total}`;
+    }
+
+    addonCheckboxes.forEach((cb) => cb.addEventListener("change", updateModalTotal));
+
+    document.getElementById("qty-plus").addEventListener("click", () => {
+      currentDrink.qty++;
+      modalQty.textContent = currentDrink.qty;
+      updateModalTotal();
+    });
+
+    document.getElementById("qty-minus").addEventListener("click", () => {
+      if (currentDrink.qty > 1) {
+        currentDrink.qty--;
+        modalQty.textContent = currentDrink.qty;
+        updateModalTotal();
+      }
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => modal.classList.add("hidden"));
+
+    confirmAddBtn.addEventListener("click", () => {
+      const selectedAddons = getSelectedAddons();
+      const unitPrice = currentDrink.basePrice + selectedAddons.length * ADDON_PRICE;
+      cart.push({
+        id: Date.now(),
+        name: currentDrink.name,
+        addons: selectedAddons,
+        qty: currentDrink.qty,
+        subtotal: unitPrice * currentDrink.qty,
+      });
+      orderReceipt.classList.add("hidden");
+      modal.classList.add("hidden");
+      renderCart();
+    });
+
+    function renderCart() {
+      cartItemsList.innerHTML = "";
+      if (cart.length === 0) {
+        cartItemsList.innerHTML = `<li class="empty-msg">No drinks added yet.</li>`;
+        cartTotalEl.textContent = "₱0";
+        checkoutBtn.disabled = true;
+        return;
+      }
+      let grandTotal = 0;
+      cart.forEach((item) => {
+        grandTotal += item.subtotal;
+        const li = document.createElement("li");
+        li.className = "cart-item";
+        const addonsText = item.addons.length ? `+ ${item.addons.join(", ")}` : "No add-ons";
+        li.innerHTML = `
+          <div>
+            <div class="cart-item-title">${item.qty}x ${item.name}</div>
+            <div class="cart-item-addons">${addonsText}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="cart-item-title">₱${item.subtotal}</div>
+            <button type="button" class="remove-item" onclick="removeItem(${item.id})">Remove</button>
+          </div>
+        `;
+        cartItemsList.appendChild(li);
+      });
+      cartTotalEl.textContent = `₱${grandTotal}`;
+      checkoutBtn.disabled = false;
+    }
+
+    window.removeItem = function (id) {
+      cart = cart.filter((item) => item.id !== id);
+      renderCart();
+    };
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      cart = [];
+      orderReceipt.classList.add("hidden");
+      renderCart();
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) return;
+
+      const totalText = cartTotalEl.textContent;
+      const itemsHtml = cart
+        .map((item) => {
+          const addonPart = item.addons.length ? ` (${item.addons.join(", ")})` : "";
+          return `<li>${item.qty}x ${item.name}${addonPart} — ₱${item.subtotal}</li>`;
+        })
+        .join("");
+
+      orderReceipt.innerHTML = `
+        <div class="receipt-title">Order placed</div>
+        <ul class="receipt-list">${itemsHtml}</ul>
+        <div class="receipt-total">
+          <span>Total</span>
+          <span>${totalText}</span>
+        </div>
+      `;
+
+      orderReceipt.classList.remove("hidden");
+      cart = [];
+      renderCart();
+    });
+  </script>
 </body>
 </html>
