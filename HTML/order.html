@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isla Del Cafe — Order Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-espresso: #160c07;
+      --bg-amber: #9e5016;
+      --glass-surface: rgba(255, 248, 240, 0.08);
+      --glass-card: rgba(255, 248, 240, 0.07);
+      --glass-border: rgba(255, 236, 214, 0.18);
+      --text-main: #fff8f0;
+      --text-muted: rgba(255, 235, 215, 0.72);
+      --gold: #ffcf5c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      padding: 2.25rem 1rem;
+      background: linear-gradient(135deg, var(--bg-espresso) 0%, #2d160b 48%, var(--bg-amber) 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 380px;
+      height: 380px;
+      background: rgba(235, 130, 45, 0.35);
+      top: -80px;
+      right: 8%;
+    }
+
+    body::after {
+      width: 340px;
+      height: 340px;
+      background: rgba(145, 65, 20, 0.4);
+      bottom: -90px;
+      left: 6%;
+    }
+
+    .order-layout {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .back-link {
+      display: inline-block;
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-decoration: none;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .tag {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 0.25rem;
+    }
+
+    .drink-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .drink-title-row h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.9rem;
+    }
+
+    .base-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--gold);
+      font-weight: 800;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+    }
+
+    .addon-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .addon-grid label {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .addon-grid label:hover {
+      background: rgba(255, 248, 240, 0.14);
+      border-color: rgba(255, 207, 92, 0.45);
+    }
+
+    .addon-grid input[type="checkbox"] {
+      accent-color: var(--gold);
+      width: 16px;
+      height: 16px;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 0.8rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .glass-input::placeholder { color: var(--text-muted); }
+    .glass-input:focus { border-color: var(--gold); }
+
+    .glass-input.input-error {
+      border-color: #ff8a7a;
+      box-shadow: 0 0 0 3px rgba(255, 138, 122, 0.2);
+    }
+
+    .qty-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .qty-controls button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-card);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .qty-controls button:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ffcf5c, #e59a24);
+      color: #241005;
+      border: none;
+      padding: 0.95rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Right Tray */
+    .tray-card h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.55rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .tray-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .cart-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 0;
+      margin-bottom: 1rem;
+    }
+
+    .empty-msg { font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 1rem 0; }
+    .cart-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; font-size: 0.88rem; }
+    .cart-item-title { font-weight: 800; }
+    .cart-item-addons { font-size: 0.76rem; color: var(--text-muted); }
+    .remove-item { background: none; border: none; color: #ff8a7a; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+
+    /* Glass Order Placed Card */
+    .order-receipt {
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #dcfce7;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+    }
+
+    .order-receipt.hidden { display: none; }
+    .receipt-title { font-weight: 800; font-size: 0.94rem; color: #86efac; margin-bottom: 0.15rem; }
+    .receipt-customer { font-size: 0.8rem; font-weight: 700; color: #bbf7d0; margin-bottom: 0.45rem; }
+    .receipt-list { list-style: none; display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.5rem; }
+    .receipt-total { font-weight: 800; border-top: 1px dashed rgba(134, 239, 172, 0.35); padding-top: 0.4rem; display: flex; justify-content: space-between; }
+
+    .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem; }
+
+    .secondary-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      margin-top: 0.7rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .secondary-btn:hover { background: rgba(255, 248, 240, 0.14); }
+
+    @media (max-width: 780px) {
+      .order-layout, .addon-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="order-layout">
+    <section class="glass-panel">
+      <a href="index.html" class="back-link">← Back to Menu</a>
+
+      <span class="tag">ORDER SETTINGS</span>
+      <div class="drink-title-row">
+        <h1 id="drink-name">Spanish Latte</h1>
+        <span class="base-pill" id="drink-base-price">₱49</span>
+      </div>
+
+      <p class="section-label">Add-ons (+₱11 each)</p>
+      <div class="addon-grid" id="addon-options">
+        <label><input type="checkbox" value="Coffee Jelly" /> Coffee Jelly</label>
+        <label><input type="checkbox" value="Espresso Shot" /> Espresso Shot</label>
+        <label><input type="checkbox" value="Vanilla Syrup" /> Vanilla Syrup</label>
+        <label><input type="checkbox" value="Hazelnut Syrup" /> Hazelnut Syrup</label>
+        <label><input type="checkbox" value="White Choco Syrup" /> White Choco Syrup</label>
+        <label><input type="checkbox" value="Caramel Syrup" /> Caramel Syrup</label>
+        <label><input type="checkbox" value="Strawberry Jam" /> Strawberry Jam</label>
+        <label><input type="checkbox" value="Cream Cloud" /> Cream Cloud</label>
+        <label><input type="checkbox" value="Condensed Milk" /> Condensed Milk</label>
+      </div>
+
+      <label for="drink-note" class="section-label">Special Instructions (Optional)</label>
+      <input type="text" id="drink-note" class="glass-input" placeholder="e.g., Less ice, 50% sugar..." />
+
+      <div class="qty-row">
+        <span>Quantity</span>
+        <div class="qty-controls">
+          <button type="button" id="qty-minus">-</button>
+          <span id="drink-qty">1</span>
+          <button type="button" id="qty-plus">+</button>
+        </div>
+      </div>
+
+      <button type="button" id="add-to-tray-btn" class="primary-btn">Add to Order Tray — ₱49</button>
+    </section>
+
+    <aside class="glass-panel tray-card">
+      <h2>Your Order</h2>
+      <p class="tray-hint">Add this drink to your tray, or go back to pick more.</p>
+
+      <ul id="cart-items" class="cart-list">
+        <li class="empty-msg">No drinks added yet.</li>
+      </ul>
+
+      <div id="order-receipt" class="order-receipt hidden" aria-live="polite"></div>
+
+      <label for="customer-name" class="section-label">Customer Name</label>
+      <input type="text" id="customer-name" class="glass-input" placeholder="Enter your name for the cup..." />
+
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cart-total">₱0</span>
+      </div>
+
+      <button type="button" id="checkout-btn" class="primary-btn" disabled>Place Order</button>
+      <a href="index.html" class="secondary-btn">+ Add Another Drink</a>
+    </aside>
+  </div>
+
+  <script>
+    const ADDON_PRICE = 11;
+
+    const selected = JSON.parse(localStorage.getItem("isla_selected_drink")) || {
+      name: "Spanish Latte",
+      basePrice: 49,
+    };
+
+    let qty = 1;
+    let cart = JSON.parse(localStorage.getItem("isla_cart") || "[]");
+
+    const drinkNameEl = document.getElementById("drink-name");
+    const drinkBaseEl = document.getElementById("drink-base-price");
+    const qtyEl = document.getElementById("drink-qty");
+    const addBtn = document.getElementById("add-to-tray-btn");
+    const noteInput = document.getElementById("drink-note");
+    const customerNameInput = document.getElementById("customer-name");
+    const checkboxes = document.querySelectorAll("#addon-options input[type='checkbox']");
+    const cartListEl = document.getElementById("cart-items");
+    const totalEl = document.getElementById("cart-total");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const orderReceipt = document.getElementById("order-receipt");
+
+    drinkNameEl.textContent = selected.name;
+    drinkBaseEl.textContent = `₱${selected.basePrice}`;
+
+    // Restore saved customer name if typed earlier
+    customerNameInput.value = localStorage.getItem("isla_customer_name") || "";
+    customerNameInput.addEventListener("input", () => {
+      customerNameInput.classList.remove("input-error");
+      localStorage.setItem("isla_customer_name", customerNameInput.value);
+    });
+
+    function getSelectedAddons() {
+      return Array.from(checkboxes).filter((cb) => cb.checked).map((cb) => cb.value);
+    }
+
+    function updateItemPrice() {
+      const addons = getSelectedAddons();
+      const total = (selected.basePrice + addons.length * ADDON_PRICE) * qty;
+      addBtn.textContent = `Add to Order Tray — ₱${total}`;
+    }
+
+    checkboxes.forEach((cb) => cb.addEventListener("change", updateItemPrice));
+
+    document.getElementById("qty-plus").addEventListener("click", () => {
+      qty++;
+      qtyEl.textContent = qty;
+      updateItemPrice();
+    });
+
+    document.getElementById("qty-minus").addEventListener("click", () => {
+      if (qty > 1) {
+        qty--;
+        qtyEl.textContent = qty;
+        updateItemPrice();
+      }
+    });
+
+    addBtn.addEventListener("click", () => {
+      const addons = getSelectedAddons();
+      const note = noteInput.value.trim();
+      const unitPrice = selected.basePrice + addons.length * ADDON_PRICE;
+
+      cart.push({
+        id: Date.now(),
+        name: selected.name,
+        addons,
+        note,
+        qty,
+        subtotal: unitPrice * qty,
+      });
+
+      localStorage.setItem("isla_cart", JSON.stringify(cart));
+      orderReceipt.classList.add("hidden");
+      renderCart();
+    });
+
+    function renderCart() {
+      cartListEl.innerHTML = "";
+      if (cart.length === 0) {
+        cartListEl.innerHTML = `<li class="empty-msg">No drinks added yet.</li>`;
+        totalEl.textContent = "₱0";
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      let grandTotal = 0;
+      cart.forEach((item) => {
+        grandTotal += item.subtotal;
+        const li = document.createElement("li");
+        li.className = "cart-item";
+
+        const details = [];
+        if (item.addons.length) details.push(`+ ${item.addons.join(", ")}`);
+        if (item.note) details.push(`Note: "${item.note}"`);
+
+        li.innerHTML = `
+          <div>
+            <div class="cart-item-title">${item.qty}x ${item.name}</div>
+            <div class="cart-item-addons">${details.length ? details.join(" • ") : "Regular"}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="cart-item-title">₱${item.subtotal}</div>
+            <button type="button" class="remove-item" onclick="removeItem(${item.id})">Remove</button>
+          </div>
+        `;
+        cartListEl.appendChild(li);
+      });
+
+      totalEl.textContent = `₱${grandTotal}`;
+      checkoutBtn.disabled = false;
+    }
+
+    window.removeItem = function (id) {
+      cart = cart.filter((item) => item.id !== id);
+      localStorage.setItem("isla_cart", JSON.stringify(cart));
+      renderCart();
+    };
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) return;
+
+      const customerName = customerNameInput.value.trim();
+      if (!customerName) {
+        customerNameInput.classList.add("input-error");
+        customerNameInput.focus();
+        return;
+      }
+
+      const totalText = totalEl.textContent;
+      const itemsHtml = cart
+        .map((item) => {
+          const addonPart = item.addons.length ? ` (${item.addons.join(", ")})` : "";
+          const notePart = item.note ? ` [${item.note}]` : "";
+          return `<li>${item.qty}x ${item.name}${addonPart}${notePart} — ₱${item.subtotal}</li>`;
+        })
+        .join("");
+
+      orderReceipt.innerHTML = `
+        <div class="receipt-title">Order placed</div>
+        <div class="receipt-customer">For: ${customerName}</div>
+        <ul class="receipt-list">${itemsHtml}</ul>
+        <div class="receipt-total">
+          <span>Total</span>
+          <span>${totalText}</span>
+        </div>
+      `;
+
+      orderReceipt.classList.remove("hidden");
+      cart = [];
+      customerNameInput.value = "";
+      localStorage.removeItem("isla_cart");
+      localStorage.removeItem("isla_customer_name");
+      renderCart();
+    });
+
+    updateItemPrice();
+    renderCart();
+  </script>
+</body>
+</html>
