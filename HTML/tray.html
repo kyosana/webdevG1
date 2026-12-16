@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isla Del Cafe — Order Tray</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-espresso: #160c07;
+      --bg-amber: #9e5016;
+      --glass-surface: rgba(255, 248, 240, 0.08);
+      --glass-card: rgba(255, 248, 240, 0.07);
+      --glass-border: rgba(255, 236, 214, 0.18);
+      --text-main: #fff8f0;
+      --text-muted: rgba(255, 235, 215, 0.72);
+      --gold: #ffcf5c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      padding: 2.25rem 1rem;
+      background: linear-gradient(135deg, var(--bg-espresso) 0%, #2d160b 48%, var(--bg-amber) 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 380px;
+      height: 380px;
+      background: rgba(235, 130, 45, 0.35);
+      top: -80px;
+      right: 8%;
+    }
+
+    body::after {
+      width: 340px;
+      height: 340px;
+      background: rgba(145, 65, 20, 0.4);
+      bottom: -90px;
+      left: 6%;
+    }
+
+    .glass-panel {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.25rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tray-header h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.9rem;
+    }
+
+    .back-link {
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .empty-state h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hidden { display: none; }
+
+    /* Item List */
+    .cart-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .cart-item {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-item-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .cart-item-addons {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+    }
+
+    .item-price {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.98rem;
+    }
+
+    .mini-qty {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mini-qty button {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .remove-item {
+      background: none;
+      border: none;
+      color: #ff8a7a;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Customer & Checkout */
+    .section-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+      outline: none;
+    }
+
+    .glass-input::placeholder { color: var(--text-muted); }
+    .glass-input:focus { border-color: var(--gold); }
+    .glass-input.input-error {
+      border-color: #ff8a7a;
+      box-shadow: 0 0 0 3px rgba(255, 138, 122, 0.2);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .primary-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #ffcf5c, #e59a24);
+      color: #241005;
+      border: none;
+      padding: 0.95rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      margin-top: 0.7rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Order Placed Receipt */
+    .order-receipt {
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #dcfce7;
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.86rem;
+    }
+
+    .receipt-title { font-weight: 800; font-size: 1rem; color: #86efac; margin-bottom: 0.2rem; }
+    .receipt-customer { font-size: 0.82rem; font-weight: 700; color: #bbf7d0; margin-bottom: 0.5rem; }
+    .receipt-list { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.6rem; }
+    .receipt-total { font-weight: 800; border-top: 1px dashed rgba(134, 239, 172, 0.35); padding-top: 0.5rem; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <main class="glass-panel">
+    <header class="tray-header">
+      <h1>Order Tray</h1>
+      <a href="index.html" class="back-link">← Back to Menu</a>
+    </header>
+
+    <!-- Shown after placing an order -->
+    <div id="order-receipt" class="order-receipt hidden" aria-live="polite"></div>
+
+    <!-- Empty Tray State -->
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon">🥤</div>
+      <h2>You didn't order anything yet</h2>
+      <p>Your tray is currently empty. Pick a drink from the menu to get started.</p>
+      <a href="index.html" class="primary-btn" style="max-width: 240px;">Browse Menu</a>
+    </div>
+
+    <!-- Active Tray State -->
+    <div id="active-tray">
+      <ul id="cart-items" class="cart-list"></ul>
+
+      <label for="customer-name" class="section-label">Customer Name</label>
+      <input type="text" id="customer-name" class="glass-input" placeholder="Enter your name for the cup..." />
+
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cart-total">₱0</span>
+      </div>
+
+      <button type="button" id="checkout-btn" class="primary-btn">Place Order</button>
+      <a href="index.html" class="secondary-btn">+ Add Another Drink</a>
+    </div>
+  </main>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("isla_cart") || "[]");
+
+    const emptyStateEl = document.getElementById("empty-state");
+    const activeTrayEl = document.getElementById("active-tray");
+    const cartListEl = document.getElementById("cart-items");
+    const totalEl = document.getElementById("cart-total");
+    const customerNameInput = document.getElementById("customer-name");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const orderReceipt = document.getElementById("order-receipt");
+
+    customerNameInput.value = localStorage.getItem("isla_customer_name") || "";
+    customerNameInput.addEventListener("input", () => {
+      customerNameInput.classList.remove("input-error");
+      localStorage.setItem("isla_customer_name", customerNameInput.value);
+    });
+
+    function renderTray() {
+      if (cart.length === 0) {
+        activeTrayEl.classList.add("hidden");
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+      activeTrayEl.classList.remove("hidden");
+      cartListEl.innerHTML = "";
+
+      let grandTotal = 0;
+
+      cart.forEach((item) => {
+        const unitPrice = item.unitPrice || item.subtotal / item.qty;
+        item.subtotal = unitPrice * item.qty;
+        grandTotal += item.subtotal;
+
+        const details = [];
+        if (item.addons && item.addons.length) details.push(`+ ${item.addons.join(", ")}`);
+        if (item.note) details.push(`Note: "${item.note}"`);
+
+        const li = document.createElement("li");
+        li.className = "cart-item";
+        li.innerHTML = `
+          <div>
+            <div class="cart-item-title">${item.name}</div>
+            <div class="cart-item-addons">${details.length ? details.join(" • ") : "Regular"}</div>
+          </div>
+          <div class="item-actions">
+            <span class="item-price">₱${item.subtotal}</span>
+            <div class="mini-qty">
+              <button type="button" onclick="changeQty(${item.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button type="button" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+            <button type="button" class="remove-item" onclick="removeItem(${item.id})">Remove</button>
+          </div>
+        `;
+        cartListEl.appendChild(li);
+      });
+
+      totalEl.textContent = `₱${grandTotal}`;
+    }
+
+    window.changeQty = function (id, delta) {
+      const target = cart.find((item) => item.id === id);
+      if (!target) return;
+      target.qty += delta;
+      if (target.qty <= 0) {
+        cart = cart.filter((item) => item.id !== id);
+      }
+      localStorage.setItem("isla_cart", JSON.stringify(cart));
+      renderTray();
+    };
+
+    window.removeItem = function (id) {
+      cart = cart.filter((item) => item.id !== id);
+      localStorage.setItem("isla_cart", JSON.stringify(cart));
+      renderTray();
+    };
+
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) return;
+
+      const customerName = customerNameInput.value.trim();
+      if (!customerName) {
+        customerNameInput.classList.add("input-error");
+        customerNameInput.focus();
+        return;
+      }
+
+      const totalText = totalEl.textContent;
+      const itemsHtml = cart
+        .map((item) => {
+          const addonPart = item.addons && item.addons.length ? ` (${item.addons.join(", ")})` : "";
+          const notePart = item.note ? ` [${item.note}]` : "";
+          return `<li>${item.qty}x ${item.name}${addonPart}${notePart} — ₱${item.subtotal}</li>`;
+        })
+        .join("");
+
+      orderReceipt.innerHTML = `
+        <div class="receipt-title">Order placed</div>
+        <div class="receipt-customer">For: ${customerName}</div>
+        <ul class="receipt-list">${itemsHtml}</ul>
+        <div class="receipt-total">
+          <span>Total</span>
+          <span>${totalText}</span>
+        </div>
+      `;
+
+      orderReceipt.classList.remove("hidden");
+      cart = [];
+      customerNameInput.value = "";
+      localStorage.removeItem("isla_cart");
+      localStorage.removeItem("isla_customer_name");
+      renderTray();
+    });
+
+    renderTray();
+  </script>
+</body>
+</html>
