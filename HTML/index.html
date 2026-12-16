@@ -9,14 +9,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-espresso: #160c07;
-      --bg-amber: #9e5016;
+      --bg-a: #160c07;
+      --bg-b: #9e5016;
+      --orb-a: rgba(235, 130, 45, 0.32);
+      --orb-b: rgba(145, 65, 20, 0.38);
       --glass-surface: rgba(255, 248, 240, 0.08);
       --glass-card: rgba(255, 248, 240, 0.07);
+      --input-bg: rgba(0, 0, 0, 0.22);
       --glass-border: rgba(255, 236, 214, 0.2);
       --text-main: #fff8f0;
       --text-muted: rgba(255, 235, 215, 0.72);
-      --gold: #ffcf5c;
+      --accent: #ffcf5c;
+      --accent-soft: rgba(255, 207, 92, 0.16);
+      --accent-border: rgba(255, 207, 92, 0.42);
+      --cta-grad: linear-gradient(135deg, #ffcf5c, #e59a24);
+      --cta-text: #241005;
+      --board-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), inset 0 8px 22px rgba(255, 255, 255, 0.16);
+    }
+
+    body.light-mode {
+      --bg-a: #A67C52;
+      --bg-b: #d8b48a;
+      --orb-a: rgba(255, 244, 226, 0.34);
+      --orb-b: rgba(166, 124, 82, 0.35);
+      --glass-surface: rgba(255, 250, 244, 0.36);
+      --glass-card: rgba(255, 252, 248, 0.42);
+      --input-bg: rgba(255, 252, 248, 0.65);
+      --glass-border: rgba(58, 34, 15, 0.18);
+      --text-main: #241206;
+      --text-muted: rgba(48, 26, 11, 0.76);
+      --accent: #5a2e0e;
+      --accent-soft: rgba(255, 248, 236, 0.65);
+      --accent-border: rgba(90, 46, 14, 0.28);
+      --cta-grad: linear-gradient(135deg, #4b2409, #7c4217);
+      --cta-text: #fff8f0;
+      --board-shadow: 0 22px 50px rgba(66, 40, 18, 0.22), inset 0 8px 22px rgba(255, 255, 255, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,10 +53,11 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: var(--text-main);
       padding: 3.75rem 1.25rem 2.5rem;
-      background: linear-gradient(135deg, var(--bg-espresso) 0%, #2d160b 48%, var(--bg-amber) 100%);
+      background: linear-gradient(135deg, var(--bg-a) 0%, var(--bg-b) 100%);
       background-attachment: fixed;
       position: relative;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     body::before,
@@ -45,7 +73,7 @@
     body::before {
       width: 420px;
       height: 420px;
-      background: rgba(235, 130, 45, 0.32);
+      background: var(--orb-a);
       top: -90px;
       left: 6%;
     }
@@ -53,7 +81,7 @@
     body::after {
       width: 380px;
       height: 380px;
-      background: rgba(145, 65, 20, 0.38);
+      background: var(--orb-b);
       bottom: -100px;
       right: 8%;
     }
@@ -76,15 +104,12 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--glass-border);
-      border-top: 2px solid rgba(255, 255, 255, 0.65);
+      border-top: 2px solid rgba(255, 255, 255, 0.72);
       border-radius: 26px;
       padding: 2.85rem 2.25rem 2.25rem;
-      box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.45),
-        inset 0 8px 22px rgba(255, 255, 255, 0.16);
+      box-shadow: var(--board-shadow);
     }
 
-    /* Stylized Vector Snow Drift Overlays */
     .snow-cap-main {
       position: absolute;
       top: -22px;
@@ -94,7 +119,7 @@
       height: 48px;
       pointer-events: none;
       z-index: 4;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26));
     }
 
     .snow-cap-left-drip {
@@ -105,7 +130,7 @@
       height: 68px;
       pointer-events: none;
       z-index: 5;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26));
     }
 
     .snow-cap-right-drip {
@@ -116,7 +141,7 @@
       height: 74px;
       pointer-events: none;
       z-index: 5;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26));
     }
 
     .board-header {
@@ -134,7 +159,7 @@
       font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.16em;
-      color: var(--gold);
+      color: var(--accent);
       margin-bottom: 0.2rem;
     }
 
@@ -151,15 +176,40 @@
       margin-top: 0.25rem;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-btn {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.68rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
     .view-tray-btn {
-      background: linear-gradient(135deg, #ffcf5c, #e59a24);
-      color: #241005;
+      background: var(--cta-grad);
+      color: var(--cta-text);
       text-decoration: none;
       font-size: 0.88rem;
       font-weight: 800;
       padding: 0.72rem 1.25rem;
       border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(229, 154, 36, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
@@ -187,7 +237,7 @@
       align-items: center;
       margin-bottom: 0.9rem;
       padding-bottom: 0.6rem;
-      border-bottom: 1px solid rgba(255, 236, 214, 0.12);
+      border-bottom: 1px solid var(--glass-border);
     }
 
     .category-head h2 {
@@ -197,9 +247,9 @@
     }
 
     .price-pill {
-      background: rgba(255, 207, 92, 0.16);
-      border: 1px solid rgba(255, 207, 92, 0.42);
-      color: var(--gold);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
       font-size: 0.82rem;
       font-weight: 800;
       padding: 0.25rem 0.7rem;
@@ -213,8 +263,8 @@
     }
 
     .drink-btn {
-      background: rgba(255, 248, 240, 0.06);
-      border: 1px solid rgba(255, 236, 214, 0.14);
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
       color: var(--text-main);
       font-family: inherit;
       font-size: 0.84rem;
@@ -231,22 +281,22 @@
 
     .drink-btn::after {
       content: "+";
-      color: var(--gold);
+      color: var(--accent);
       font-weight: 800;
       font-size: 0.95rem;
-      opacity: 0.75;
+      opacity: 0.85;
     }
 
     .drink-btn:hover {
-      background: rgba(255, 248, 240, 0.15);
-      border-color: rgba(255, 207, 92, 0.55);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
       transform: translateY(-1px);
     }
 
     .addons-banner {
       margin-top: 1.35rem;
-      background: rgba(255, 207, 92, 0.08);
-      border: 1px solid rgba(255, 207, 92, 0.25);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       border-radius: 16px;
       padding: 1rem 1.25rem;
       display: flex;
@@ -258,7 +308,7 @@
 
     .addons-title {
       font-weight: 800;
-      color: var(--gold);
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
@@ -281,7 +331,6 @@
   <canvas id="snow-canvas"></canvas>
 
   <main class="glass-board">
-    <!-- Main Rolling Snow Bank across top -->
     <svg class="snow-cap-main" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="snowFill1" x1="0" y1="0" x2="0" y2="1">
@@ -293,7 +342,6 @@
       <path fill="url(#snowFill1)" d="M12,24 C45,8 95,10 145,16 C205,23 265,6 335,10 C405,14 455,24 520,16 C585,8 635,2 700,11 C760,19 815,8 875,13 C930,18 968,14 990,24 C996,29 988,35 972,33 C942,30 925,40 898,35 C865,29 835,38 795,34 C745,29 705,41 655,34 C605,27 565,37 515,32 C465,27 425,38 370,32 C315,26 270,37 215,32 C160,27 115,37 65,32 C35,29 8,33 12,24 Z" />
     </svg>
 
-    <!-- Left Corner Icicle Drips & Droplets (Fixed Aspect Ratio so circles stay round) -->
     <svg class="snow-cap-left-drip" viewBox="0 0 170 68" aria-hidden="true">
       <path fill="#ffffff" d="M8,22 C16,8 42,6 68,12 C98,19 132,14 156,22 C164,25 160,33 148,32 C136,31 131,31 127,44 C124,52 117,52 115,43 C112,32 106,30 98,33 C90,36 86,33 82,31 C74,28 66,31 62,48 C59,60 50,60 48,47 C46,35 41,31 33,35 C25,39 19,54 12,51 C4,48 2,32 8,22 Z" />
       <circle cx="38" cy="49" r="4.2" fill="#ffffff" />
@@ -302,7 +350,6 @@
       <circle cx="139" cy="42" r="2.8" fill="#ffffff" />
     </svg>
 
-    <!-- Right Corner Icicle Drips & Droplets -->
     <svg class="snow-cap-right-drip" viewBox="0 0 210 74" aria-hidden="true">
       <path fill="#ffffff" d="M12,24 C36,14 68,16 96,10 C124,4 148,14 168,12 C186,10 202,18 204,28 C206,36 194,36 184,38 C174,40 168,58 161,58 C154,58 152,42 145,42 C139,42 136,54 130,54 C124,54 122,40 114,40 C106,40 101,64 93,64 C85,64 83,42 74,41 C65,40 58,49 50,47 C42,45 36,34 24,35 C12,36 4,29 12,24 Z" />
       <circle cx="28" cy="46" r="3.4" fill="#ffffff" />
@@ -318,7 +365,10 @@
         <h1>Our Menu</h1>
         <p class="brand-sub">Select any drink below to customize add-ons and sweetness.</p>
       </div>
-      <a href="tray.html" class="view-tray-btn" id="tray-link">Order Tray (0)</a>
+      <div class="header-actions">
+        <button type="button" class="theme-btn" id="theme-toggle">Light Mode</button>
+        <a href="tray.html" class="view-tray-btn" id="tray-link">Order Tray (0)</a>
+      </div>
     </header>
 
     <section class="menu-grid">
@@ -409,6 +459,18 @@
   </main>
 
   <script>
+    const themeToggle = document.getElementById("theme-toggle");
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      themeToggle.textContent = isLight ? "Dark Mode" : "Light Mode";
+      localStorage.setItem("isla_theme", isLight ? "light" : "dark");
+    }
+    applyTheme(localStorage.getItem("isla_theme") || "dark");
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("light-mode") ? "dark" : "light");
+    });
+
     const cart = JSON.parse(localStorage.getItem("isla_cart") || "[]");
     const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
     document.getElementById("tray-link").textContent = `Order Tray (${totalCount})`;
@@ -442,7 +504,6 @@
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // Dense 160-flake winter flurry
     const flakes = Array.from({ length: 160 }, () => {
       const depth = Math.random();
       return {
