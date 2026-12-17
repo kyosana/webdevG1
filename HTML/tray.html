@@ -25,6 +25,7 @@
       --cta-grad: linear-gradient(135deg, #ffcf5c, #e59a24);
       --cta-text: #241005;
       --panel-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), inset 0 8px 20px rgba(255, 255, 255, 0.15);
+      --thumb-bg: rgba(255, 248, 240, 0.14);
     }
 
     body.light-mode {
@@ -44,6 +45,7 @@
       --cta-grad: linear-gradient(135deg, #4b2409, #7c4217);
       --cta-text: #fff8f0;
       --panel-shadow: 0 22px 50px rgba(66, 40, 18, 0.22), inset 0 8px 20px rgba(255, 255, 255, 0.35);
+      --thumb-bg: rgba(255, 252, 248, 0.72);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -212,11 +214,27 @@
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
-      padding: 1rem 1.1rem;
+      padding: 0.95rem 1.05rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
+    }
+
+    .cart-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .cart-thumb {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      object-fit: cover;
+      background: var(--thumb-bg);
+      border: 1px solid var(--glass-border);
     }
 
     .cart-item-title {
@@ -406,6 +424,29 @@
   </main>
 
   <script>
+    const FALLBACK_CUP_SVG =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="14" fill="#3a1f0e"/><path d="M25 24h30l-4 38c-.3 3-2.8 5-5.8 5H34.8c-3 0-5.5-2-5.8-5L25 24z" fill="#fff8f0"/><path d="M27 36h26l-2 22H29l-2-22z" fill="#9e5016"/></svg>`
+      );
+
+    function attachSmartImgFallback(imgEl, primarySrc) {
+      imgEl.dataset.stage = "primary";
+      imgEl.src = primarySrc;
+      imgEl.onerror = () => {
+        if (imgEl.dataset.stage === "primary") {
+          imgEl.dataset.stage = "png";
+          imgEl.src = primarySrc.replace(/\.jpg$/i, ".png");
+        } else if (imgEl.dataset.stage === "png") {
+          imgEl.dataset.stage = "default";
+          imgEl.src = "images/default-drink.jpg";
+        } else {
+          imgEl.onerror = null;
+          imgEl.src = FALLBACK_CUP_SVG;
+        }
+      };
+    }
+
     const themeToggle = document.getElementById("theme-toggle");
     function applyTheme(mode) {
       const isLight = mode === "light";
@@ -456,12 +497,18 @@
         if (item.addons && item.addons.length) details.push(`+ ${item.addons.join(", ")}`);
         if (item.note) details.push(`Note: "${item.note}"`);
 
+        const fallbackSlug = `images/${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+        const itemImg = item.img || fallbackSlug;
+
         const li = document.createElement("li");
         li.className = "cart-item";
         li.innerHTML = `
-          <div>
-            <div class="cart-item-title">${item.name}</div>
-            <div class="cart-item-addons">${details.length ? details.join(" • ") : "Regular"}</div>
+          <div class="cart-item-left">
+            <img class="cart-thumb" alt="${item.name}" />
+            <div>
+              <div class="cart-item-title">${item.name}</div>
+              <div class="cart-item-addons">${details.length ? details.join(" • ") : "Regular"}</div>
+            </div>
           </div>
           <div class="item-actions">
             <span class="item-price">₱${item.subtotal}</span>
@@ -473,6 +520,7 @@
             <button type="button" class="remove-item" onclick="removeItem(${item.id})">Remove</button>
           </div>
         `;
+        attachSmartImgFallback(li.querySelector(".cart-thumb"), itemImg);
         cartListEl.appendChild(li);
       });
 

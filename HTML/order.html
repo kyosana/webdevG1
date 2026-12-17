@@ -25,6 +25,7 @@
       --cta-grad: linear-gradient(135deg, #ffcf5c, #e59a24);
       --cta-text: #241005;
       --panel-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), inset 0 8px 20px rgba(255, 255, 255, 0.15);
+      --thumb-bg: rgba(255, 248, 240, 0.14);
     }
 
     body.light-mode {
@@ -44,6 +45,7 @@
       --cta-grad: linear-gradient(135deg, #4b2409, #7c4217);
       --cta-text: #fff8f0;
       --panel-shadow: 0 22px 50px rgba(66, 40, 18, 0.22), inset 0 8px 20px rgba(255, 255, 255, 0.35);
+      --thumb-bg: rgba(255, 252, 248, 0.72);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -185,21 +187,45 @@
       font-weight: 800;
       letter-spacing: 0.14em;
       color: var(--accent);
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .drink-hero {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .drink-hero-img {
+      width: 96px;
+      height: 112px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      object-fit: cover;
+      background: var(--thumb-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+    }
+
+    .drink-hero-meta {
+      flex: 1;
     }
 
     .drink-title-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--glass-border);
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     .drink-title-row h1 {
       font-family: 'Fredoka', sans-serif;
-      font-size: 2rem;
+      font-size: 1.85rem;
+      line-height: 1.1;
     }
 
     .base-pill {
@@ -351,10 +377,15 @@
       </div>
     </div>
 
-    <span class="tag">ORDER SETTINGS</span>
-    <div class="drink-title-row">
-      <h1 id="drink-name">Spanish Latte</h1>
-      <span class="base-pill" id="drink-base-price">₱59</span>
+    <div class="drink-hero">
+      <img id="drink-hero-img" class="drink-hero-img" alt="Selected drink" />
+      <div class="drink-hero-meta">
+        <span class="tag">ORDER SETTINGS</span>
+        <div class="drink-title-row">
+          <h1 id="drink-name">Spanish Latte</h1>
+          <span class="base-pill" id="drink-base-price">₱59</span>
+        </div>
+      </div>
     </div>
 
     <p class="section-label">Add-ons (+₱11 each)</p>
@@ -386,6 +417,29 @@
   </section>
 
   <script>
+    const FALLBACK_CUP_SVG =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="14" fill="#3a1f0e"/><path d="M25 24h30l-4 38c-.3 3-2.8 5-5.8 5H34.8c-3 0-5.5-2-5.8-5L25 24z" fill="#fff8f0"/><path d="M27 36h26l-2 22H29l-2-22z" fill="#9e5016"/></svg>`
+      );
+
+    function attachSmartImgFallback(imgEl, primarySrc) {
+      imgEl.dataset.stage = "primary";
+      imgEl.src = primarySrc;
+      imgEl.onerror = () => {
+        if (imgEl.dataset.stage === "primary") {
+          imgEl.dataset.stage = "png";
+          imgEl.src = primarySrc.replace(/\.jpg$/i, ".png");
+        } else if (imgEl.dataset.stage === "png") {
+          imgEl.dataset.stage = "default";
+          imgEl.src = "images/default-drink.jpg";
+        } else {
+          imgEl.onerror = null;
+          imgEl.src = FALLBACK_CUP_SVG;
+        }
+      };
+    }
+
     const themeToggle = document.getElementById("theme-toggle");
     function applyTheme(mode) {
       const isLight = mode === "light";
@@ -403,7 +457,11 @@
     const selected = JSON.parse(localStorage.getItem("isla_selected_drink")) || {
       name: "Spanish Latte",
       basePrice: 59,
+      img: "images/spanish-latte.jpg",
     };
+
+    const slugImg = `images/${selected.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+    const drinkImgPath = selected.img || slugImg;
 
     let qty = 1;
     let cart = JSON.parse(localStorage.getItem("isla_cart") || "[]");
@@ -413,6 +471,7 @@
 
     const drinkNameEl = document.getElementById("drink-name");
     const drinkBaseEl = document.getElementById("drink-base-price");
+    const drinkHeroImgEl = document.getElementById("drink-hero-img");
     const qtyEl = document.getElementById("drink-qty");
     const addBtn = document.getElementById("add-to-tray-btn");
     const noteInput = document.getElementById("drink-note");
@@ -420,6 +479,8 @@
 
     drinkNameEl.textContent = selected.name;
     drinkBaseEl.textContent = `₱${selected.basePrice}`;
+    drinkHeroImgEl.alt = selected.name;
+    attachSmartImgFallback(drinkHeroImgEl, drinkImgPath);
 
     function getSelectedAddons() {
       return Array.from(checkboxes).filter((cb) => cb.checked).map((cb) => cb.value);
@@ -455,6 +516,7 @@
       cart.push({
         id: Date.now(),
         name: selected.name,
+        img: drinkImgPath,
         addons,
         note,
         qty,
